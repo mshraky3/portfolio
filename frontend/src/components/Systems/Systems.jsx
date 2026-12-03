@@ -1,4 +1,4 @@
-import { PROJECTS, PROJECT_MANAGER } from "../../data/content";
+import { PROJECTS } from "../../data/content";
 import AssemblyStage from "../Assembly/AssemblyStage";
 import TechDetails from "../Assembly/TechDetails";
 import { IMAGES, THUMBS } from "../../data/images";
@@ -61,15 +61,6 @@ function Strip({ project: p }) {
             <div>
               <dt>Status</dt>
               <dd>{p.meta.status}</dd>
-            </div>
-            {/* TEMPORARY, remove by 10 Dec 2026 (see PROJECT_MANAGER in content.js) */}
-            <div style={{ gridColumn: "1 / -1" }}>
-              <dt>Project manager</dt>
-              <dd>
-                <a href={PROJECT_MANAGER.href} target="_blank" rel="noopener noreferrer">
-                  {PROJECT_MANAGER.name} · LinkedIn ↗
-                </a>
-              </dd>
             </div>
           </dl>
           <ul className="chips" aria-label="Technologies">
