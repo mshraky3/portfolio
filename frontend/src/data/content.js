@@ -234,7 +234,8 @@ export const PROJECTS = [
         },
       },
     ],
-    meta: { role: "Design and build, solo", period: "Feb 2025 to now", status: "Live" },
+    // TEMPORARY: was "Design and build, solo"; restore with the PROJECT_MANAGER removal (by 10 Dec 2026).
+    meta: { role: "Design and build", period: "Feb 2025 to now", status: "Live" },
     href: "https://www.smle-question-bank.com",
   },
   {
