@@ -122,6 +122,13 @@ export const HERO = {
   ],
 };
 
+// TEMPORARY (added 3 Dec 2026, remove by 10 Dec 2026): shown on each of the four
+// system chapters. To remove: delete this block and PROJECT_MANAGER in Systems.jsx.
+export const PROJECT_MANAGER = {
+  name: "Mohammed Khaled As'ad",
+  href: "https://www.linkedin.com/in/mohammed-as-ad-2880683b1",
+};
+
 // ─── Systems: one scroll-built chapter each ──────────────────────
 // Same shape as the hero. `short` labels the chapter, `turn` varies the camera
 // a little per chapter, `extraTech` adds rows to "Technical details" that have
