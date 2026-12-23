@@ -5,7 +5,9 @@
 .ft-low a { padding-block: 10px; }
 @media (max-width: 820px) {
   .ft-name { flex-direction: column; align-items: center; gap: 0; font-size: 21vw; line-height: 0.86; }
-  .ft-low { padding-block-end: 92px; }
+  /* .ft first: the shared .w-in padding loads later and must not win here */
+  .ft .ft-low { padding-block: 20px calc(100px + env(safe-area-inset-bottom)); }
+  .ft .ft-ways { padding-block: 36px 26px; }
 }
 .ft-ways { display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 3.4vw, 52px); padding-block: 44px 34px; }
 .ft-ways a { padding-block: 10px; color: #fff; font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 600; text-decoration: none; }

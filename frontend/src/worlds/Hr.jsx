@@ -86,6 +86,7 @@ function Company() {
             {name}
           </li>
         ))}
+        <li className="hr-all">26 parts in all. These do this job.</li>
       </ul>
     </>
   );

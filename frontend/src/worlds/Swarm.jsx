@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { isStill } from "../utils/motion";
+import { PHONE, isStill, useMedia } from "../utils/motion";
 import { seeded, useScene } from "../utils/canvas";
 import "./Swarm.css";
 
@@ -212,7 +212,7 @@ function shapes(w, h, N, text) {
 // The colours as one number per pixel (alpha, blue, green, red)
 const INK = COLOR.map((c) => (255 << 24 | parseInt(c.slice(5, 7), 16) << 16 | parseInt(c.slice(3, 5), 16) << 8 | parseInt(c.slice(1, 3), 16)) >>> 0);
 
-function swarm(ctx, w, h, dpr, live) {
+function swarm(ctx, w, h, dpr, live, quick) {
   const N = live.total;
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
@@ -225,7 +225,7 @@ function swarm(ctx, w, h, dpr, live) {
   const fy = new Float32Array(N);
   const c = new Uint8Array(N);
   const fc = new Uint8Array(N);
-  const TIME = 1.4;
+  const TIME = quick ? 0.8 : 1.4;
   let view = null;
   let mt = TIME;
   let size = S.bank.size;
@@ -346,26 +346,27 @@ export default function Swarm({ total }) {
   useEffect(() => {
     live.view = id;
   }, [live, id]);
+  const phone = useMedia(PHONE);
   const box = useRef(null);
   const [near, setNear] = useState(false);
-  const ref = useScene((ctx, w, h, dpr) => swarm(ctx, w, h, dpr, live), { stillAt: 4, maxDpr: 2 });
+  const ref = useScene((ctx, w, h, dpr) => swarm(ctx, w, h, dpr, live, phone), { stillAt: 4, maxDpr: 2 });
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { threshold: 0.4 });
+    const io = new IntersectionObserver((all) => setNear(all.at(-1).isIntersecting), { threshold: phone ? 0.25 : 0.4 });
     io.observe(box.current);
     return () => io.disconnect();
-  }, []);
+  }, [phone]);
   useEffect(() => {
     if (mine || !near || isStill()) return undefined;
-    const t = setTimeout(() => setI((v) => (v + 1) % VIEWS.length), i ? 5200 : 4200);
+    const t = setTimeout(() => setI((v) => (v + 1) % VIEWS.length), phone ? (i ? 2500 : 1700) : i ? 5200 : 4200);
     return () => clearTimeout(t);
-  }, [i, mine, near]);
+  }, [i, mine, near, phone]);
   const move = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     live.at = [e.clientX - r.left, e.clientY - r.top];
   };
   const [head, text] = say(total.toLocaleString("en-US"));
   return (
-    <div className="sw" ref={box}>
+    <div className="sw" ref={box} data-auto={(near && !mine) || undefined}>
       <canvas ref={ref} key={`${total}${isStill() ? id : ""}`} role="img" aria-label={`${total.toLocaleString("en-US")} dots, one per question, drawing: ${head}`} onPointerMove={move} onPointerLeave={() => (live.at = null)} onPointerCancel={() => (live.at = null)} />
       <div className="sw-low">
         <div className="sw-tabs" role="group" aria-label="What the dots draw">

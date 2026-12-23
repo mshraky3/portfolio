@@ -49,7 +49,7 @@ export function useScene(setup, { stillAt = 6, maxDpr = 2 } = {}) {
     };
     const ro = new ResizeObserver(size);
     ro.observe(cv);
-    const io = new IntersectionObserver(([e]) => run(e.isIntersecting), { rootMargin: "80px" });
+    const io = new IntersectionObserver((all) => run(all.at(-1).isIntersecting), { rootMargin: "80px" });
     io.observe(cv);
     return () => {
       run(false);

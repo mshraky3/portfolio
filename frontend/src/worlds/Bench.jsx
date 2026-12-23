@@ -146,7 +146,8 @@ export default function Bench() {
     };
     const grab = () => (hold = true);
     const free = () => (hold = false);
-    const io = new IntersectionObserver(([e]) => {
+    const io = new IntersectionObserver((all) => {
+      const e = all.at(-1); // the latest: several arrive together on a busy phone
       if (e.isIntersecting === on) return;
       on = e.isIntersecting;
       last = performance.now();

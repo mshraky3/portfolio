@@ -10,8 +10,13 @@
 .pf-phones figcaption { margin-block-start: 10px; font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
 @media (min-width: 1000px) { .pf { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; } }
 @media (max-width: 760px) {
-  .pf-phones { grid-template-columns: repeat(3, min(58vw, 230px)); gap: 16px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
-  .pf-phones figure { scroll-snap-align: center; }
+  .pf { gap: 22px; margin-block-start: 30px; }
+  .pf-film { display: grid; grid-template-columns: minmax(0, 62%) minmax(0, 1fr); gap: 16px; align-items: center; }
+  .pf-film video { border-width: 4px; border-radius: 11px; }
+  .pf-film figcaption { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; font-size: 1rem; line-height: 1.25; }
+  .pf-phones { gap: 12px; }
+  .pf-phones img { border-width: 3px; border-radius: 12px; }
+  .pf-phones figcaption { margin-block-start: 6px; font-size: 0.875rem; }
 }
 
 .q {

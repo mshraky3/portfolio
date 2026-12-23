@@ -175,7 +175,7 @@ function machine(map, ctx, w, api) {
       const bits = toBits(api.text.slice(0, 40)).join("");
       ticks = [];
       note = null;
-      add({ job: 8, mine: 1, big: 1, fail: 0, bits, trail: [], say: "Your message", hold: 0.5, c: "#a21caf" });
+      add({ job: 8, mine: 1, big: 1, fail: 0, bits, trail: [], say: "Your message", hold: isTall ? 0.25 : 0.5, c: "#a21caf" });
     },
     rush: () => { for (let i = 0; i < 100; i++) later(i * 0.05, () => add({ job: 2 })); },
     alarm: () => {
@@ -197,7 +197,7 @@ function machine(map, ctx, w, api) {
     ticks.push({ x: at.x, y: at.y, t: 0 });
     ring(at.x, at.y, "#a21caf", 22);
     m.say = say;
-    m.hold = 0.42;
+    m.hold = isTall ? 0.18 : 0.42;
   };
   const inboxFor = (m) => {
     if (m.mine || MINE.has(m.job)) return map.me.i;
@@ -239,7 +239,7 @@ function machine(map, ctx, w, api) {
       if (m.mine && api.result === "wait") {
         // the animation never says "sent" before the server does
         m.say = "Waiting for the server";
-        m.hold = 0.7;
+        m.hold = isTall ? 0.35 : 0.7;
         ring(map.sent.x, map.sent.y, "#a21caf", 20);
         return true;
       }
@@ -311,7 +311,7 @@ function machine(map, ctx, w, api) {
       }
       const p = track(m);
       const was = m.s;
-      m.s += dt * speed * (m.mine ? 0.92 : 1) * (m.leg === "back" ? 1.5 : m.leg === "retry" ? 1.2 : 1);
+      m.s += dt * speed * (m.mine ? (isTall ? 1.7 : 0.92) : 1) * (m.leg === "back" ? 1.5 : m.leg === "retry" ? 1.2 : 1);
       if (m.leg === "trunk") {
         if (m.mine) {
           const s = map.st.find((q) => was < stop[q.id] && m.s >= stop[q.id]) || (was === 0 && map.st[0]);
@@ -674,7 +674,7 @@ export function Metro({ onLane, remote }) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Keeps the message in view while it travels. The visitor's own scroll always wins.
-function follow(where) {
+function follow(where, pull) {
   let raf = 0;
   const stop = () => {
     cancelAnimationFrame(raf);
@@ -684,7 +684,7 @@ function follow(where) {
     const y = where();
     if (y !== null) {
       const gap = y - window.innerHeight * 0.44;
-      if (Math.abs(gap) > 1) window.scrollBy({ top: gap * 0.075, behavior: "instant" });
+      if (Math.abs(gap) > 1) window.scrollBy({ top: gap * pull, behavior: "instant" });
     }
     raf = requestAnimationFrame(step);
   };
@@ -733,7 +733,8 @@ export default function Email() {
       if (now.height < window.innerHeight * 0.94) return api.fly ? now.top + now.height / 2 - window.innerHeight * 0.1 : null;
       if (api.pos) return now.top + (api.pos[1] - (map.top || 0)) * k;
       return api.fly ? now.top + (sy - (map.top || 0)) * k : null;
-    });
+    }, map.feeds ? 0.075 : 0.13);
+    const T = map.feeds ? 1 : 0.62; // phones: quicker
     const old = [];
     const play = (node, frames, o) => {
       const a = node.animate(frames, { fill: "forwards", easing: "cubic-bezier(.5,0,.2,1)", ...o });
@@ -742,15 +743,15 @@ export default function Email() {
     };
     e.style.visibility = "visible";
     try {
-      play(form, [{ transform: "none", opacity: 1 }, { transform: "scale(.62)", opacity: 0 }], { duration: 380 });
-      play(sheet, [{ transform: "translateY(-96px) scale(1.12)" }, { transform: "translateY(-96px)", offset: 0.4 }, { transform: "none" }], { duration: 900 });
-      await play(e, [{ transform: put(from, 1.25), opacity: 0 }, { transform: put(from), opacity: 1, offset: 0.4 }, { transform: put(from), opacity: 1 }], { duration: 900 });
+      play(form, [{ transform: "none", opacity: 1 }, { transform: "scale(.62)", opacity: 0 }], { duration: 380 * T });
+      play(sheet, [{ transform: "translateY(-96px) scale(1.12)" }, { transform: "translateY(-96px)", offset: 0.4 }, { transform: "none" }], { duration: 900 * T });
+      await play(e, [{ transform: put(from, 1.25), opacity: 0 }, { transform: put(from), opacity: 1, offset: 0.4 }, { transform: put(from), opacity: 1 }], { duration: 900 * T });
       flap.style.zIndex = 3;
-      await play(flap, [{ transform: "scaleY(-1)" }, { transform: "scaleY(1)" }], { duration: 280 });
+      await play(flap, [{ transform: "scaleY(-1)" }, { transform: "scaleY(1)" }], { duration: 280 * T });
       api.fly = true;
       r.say("ride");
       const mid = [from[0] + (to[0] - from[0]) * 0.35, from[1] + (to[1] - from[1]) * 0.25 - 70];
-      await play(e, [{ transform: put(from) }, { transform: put(mid, 0.72, to[0] < from[0] ? -14 : 14), offset: 0.42 }, { transform: put(to, (48 * k) / 240) }], { duration: 1150, easing: "ease-in-out" });
+      await play(e, [{ transform: put(from) }, { transform: put(mid, 0.72, to[0] < from[0] ? -14 : 14), offset: 0.42 }, { transform: put(to, (48 * k) / 240) }], { duration: 1150 * T, easing: "ease-in-out" });
       e.style.visibility = "hidden";
       const end = new Promise((done) => (api.end = done));
       api.act = "mine";
@@ -780,6 +781,10 @@ export default function Email() {
           <Words p={project("email-gateway")} inside="Inside the gateway" />
           <Letter onSend={ride} stamp={stamp} />
         </div>
+        <p className="lt-in">
+          <span>Your message goes in here</span>
+          <i aria-hidden="true" />
+        </p>
         <Metro remote={remote} />
         <div className="ev" ref={env} aria-hidden="true">
           <span className="ev-back" />
