@@ -273,3 +273,5 @@ bdi,
   transition-duration: 0.01ms !important;
   transition-delay: 0s !important;
 }
+
+.rescue { display: grid; justify-items: center; gap: 18px; padding: 90px 20px 140px; text-align: center; }

@@ -54,7 +54,7 @@ job-hunt/            private notes (git-ignored)
 - **Honesty.** The cross-device assistant is a finished design, not a product. SQB and HR still send their own mail while the gateway runs beside them. Say so until it changes.
 - **Motion.** With the system's "reduce motion" on, every world shows its finished state (`html.still`). `?motion=1` turns motion on for one visit.
 - **Contact.** The form is the letter in the email gateway section (`contact/Letter.jsx`). Sending it folds it into an envelope that rides the map (`worlds/Email.jsx`: `ride`, `machine`) while the API really sends it. The envelope waits at "Sent" until the server answers, so the picture never says more than what happened. Visits are not counted in development.
-- **Speed.** Everything under the first screen is its own download (`pages/Rest.jsx`), sections off screen are paused (`data-away`), and hashed assets are cached for a year (`vercel.json`).
+- **Speed.** Everything under the first screen is its own download (`pages/Rest.jsx`), sections off screen are paused (`data-away`), and a failed download reloads once by itself (`main.jsx`). Do not put a long cache on `/assets`: while a release rolls out Vercel can answer 404 for a new file, and a phone would keep that 404.
 - **Observers.** Read the last entry of an `IntersectionObserver` callback (`all.at(-1)`), never the first: on a busy phone "hidden" and "visible" arrive together, and the scene would never start.
 - **Phones** (`PHONE` in `utils/motion.js`): scenes, the receipt and the ride run faster than on a laptop.
 - **To add a project:** add it to `WORK` in `content.js`, make its world in `src/worlds/`, register it in `World.jsx`, and add `public/og/<slug>.jpg`.
