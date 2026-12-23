@@ -105,4 +105,6 @@
 }
 
 /* Set by pages/Rest.jsx on sections that are off screen */
-[data-away] :is(*, *::before, *::after) { animation-play-state: paused !important; }
+#main [data-away] *,
+#main [data-away] *::before,
+#main [data-away] *::after { animation-play-state: paused !important; }

@@ -7,6 +7,18 @@ import './index.css'
 import './utils/motion.js'
 import App from './App.jsx'
 
+// A file can be missing for a few seconds while a new version goes out. Load the page
+// again once; if it still fails, pages/Home.jsx says so.
+window.addEventListener("vite:preloadError", () => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem("retry") || 0) < 30000) return;
+    sessionStorage.setItem("retry", String(Date.now()));
+  } catch {
+    return; // storage blocked: never risk a reload loop
+  }
+  setTimeout(() => window.location.reload(), 1500);
+});
+
 // The private job-hunt area (/hq) is only built into the development version
 // (`npm run dev`). A passphrase in the browser cannot protect data that sits in
 // public JavaScript files, so the production build leaves these pages out entirely:
