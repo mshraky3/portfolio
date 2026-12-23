@@ -87,7 +87,7 @@ export default function Portrait({ interactive = true, className = "" }) {
 
     const ro = new ResizeObserver(() => draw());
     ro.observe(host);
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    const io = new IntersectionObserver((all) => (visible = all.at(-1).isIntersecting));
     io.observe(host);
     return () => {
       dead = true;

@@ -24,7 +24,8 @@ export function useInView({ live = false, margin = "0px", threshold = 0.25 } = {
     const el = ref.current;
     if (!el) return undefined;
     const io = new IntersectionObserver(
-      ([e]) => {
+      (all) => {
+      const e = all.at(-1); // the latest: several arrive together on a busy phone
         if (live) setSeen(e.isIntersecting);
         else if (e.isIntersecting) {
           setSeen(true);
@@ -38,6 +39,9 @@ export function useInView({ live = false, margin = "0px", threshold = 0.25 } = {
   }, [live, margin, threshold]);
   return [ref, seen];
 }
+
+// Phones get quicker scenes: people scroll past them faster than on a laptop
+export const PHONE = "(max-width: 760px)";
 
 export function useMedia(query) {
   const [on, setOn] = useState(() => window.matchMedia(query).matches);
@@ -60,7 +64,8 @@ export function useCount(text) {
     if (still || !m) return undefined;
     const end = Number(m[0].replaceAll(",", ""));
     let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
+    const io = new IntersectionObserver((all) => {
+      const e = all.at(-1); // the latest: several arrive together on a busy phone
       if (!e.isIntersecting) return;
       io.disconnect();
       const t0 = performance.now();

@@ -33,6 +33,7 @@ export default function Letter({ onSend, stamp }) {
           <h3 id="lt-title">Write to me, and watch it travel</h3>
           <img src={stamp} width="72" height="72" alt="" loading="lazy" />
         </div>
+        <p className="lt-how">This sends a real email through the system below. You will see it pass every check on its way to my inbox.</p>
         <label>
           Your message
           <textarea name="message" rows={4} maxLength={5000} required value={message} onChange={(e) => (setMessage(e.target.value), state === "error" && setState("idle"))} />

@@ -120,7 +120,8 @@ export function FaceStars() {
     });
     ro.observe(cv);
     const io = new IntersectionObserver(
-      ([e]) => {
+      (all) => {
+      const e = all.at(-1); // the latest: several arrive together on a busy phone
         on = e.isIntersecting;
         if (on && !raf) raf = requestAnimationFrame(draw);
       },

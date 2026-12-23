@@ -7,6 +7,8 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer,
                                 HRFlowable, ListFlowable, ListItem)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_LEFT, TA_CENTER
+import os
+import subprocess
 import sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "resume.pdf"
@@ -47,8 +49,8 @@ SUMMARY_EXTRA = {
               "provider, and the EdTech platform prepares physicians for the SCFHS (Saudi Prometric) licensing "
               "exam &mdash; so clinical vocabulary, staff-credential expiry rules, and Arabic reporting are "
               "already familiar ground.",
-    "edu": " Education technology is the focus: a 13,000+ question bank, many with written explanations, adaptive mock "
-           "exams, a weakness-analysis engine, and learner analytics &mdash; designed, built, and operated solo.",
+    "edu": " Education technology is the focus: an 18,600+ question bank for five licensing exams, 364 lessons, "
+           "mock exams, a weakness-analysis engine, and learner analytics &mdash; designed, built, and operated solo.",
     "gov": " Built for Saudi requirements from the start: Arabic-first RTL interfaces and reports, "
            "Hijri&ndash;Gregorian date handling, bilingual AR/EN service portals, JWT with role-based access "
            "control, and automated compliance deadlines for expiring official documents.",
@@ -92,7 +94,7 @@ COMPANY_VARIANTS = {
     ),
     "aldqh": (
         "Full-Stack Developer &nbsp;|&nbsp; Custom Web &amp; Business Applications",
-        " Builds custom software to order rather than templates: a 25-table HR platform, an assessment "
+        " Builds custom software to order rather than templates: a 47-table HR platform, an assessment "
         "engine, and two client platforms &mdash; each designed from the data model up. Keen to work "
         "somewhere that reviews my code properly; I have shipped everything solo so far and want that "
         "to change.",
@@ -192,7 +194,14 @@ GREY = HexColor("#333333")
 
 styles = getSampleStyleSheet()
 
+# Every version must fit one page: if it does not, the script runs itself again a
+# little smaller (see the end of the file).
+SCALE = float(os.environ.get("CV_SCALE", "1"))
+
 def S(name, **kw):
+    for k in ("fontSize", "leading", "spaceBefore", "spaceAfter"):
+        if k in kw:
+            kw[k] *= SCALE
     return ParagraphStyle(name, parent=styles['Normal'], **kw)
 
 name_style = S('name', fontName='Helvetica-Bold', fontSize=17, leading=20,
@@ -247,7 +256,7 @@ story.append(Paragraph(
     "designs, builds, and deploys production systems used by real organizations. Full-stack across relational "
     "database design, REST API architecture, and React front-ends, grounded in data structures, algorithms, "
     "and software engineering. Shipped an enterprise HR platform serving <b>600+ employees across 25+ branches</b> "
-    "and an EdTech platform with a <b>13,000+ question</b> bank." + SUMMARY_EXTRA[VARIANT], body_style))
+    "and an EdTech platform with <b>560 accounts</b> and an <b>18,600+ question</b> bank." + SUMMARY_EXTRA[VARIANT], body_style))
 
 if VARIANT in TARGETS:
     story.append(Paragraph(TARGETS[VARIANT], body_style))
@@ -270,7 +279,7 @@ JOBS = {
         org="Ultimate Care Rehabilitation Co. (Healthcare)",
         dates="Oct 2025 - Present", loc="Qassim, SA",
         items=[
-            "Architected and shipped a multi-branch HR platform (~20,000 LOC, 25 relational tables) covering "
+            "Architected and shipped a multi-branch HR platform (82,000+ lines, 265 API endpoints, 47 relational tables) covering "
             "employee lifecycle, payroll, attendance, documents, and transport for <b>600+ employees across "
             "25+ branches</b>.",
             "Implemented JWT authentication with role-based access control (RBAC), TTL-based in-memory caching, "
@@ -281,18 +290,17 @@ JOBS = {
         ]),
     "smle": dict(
         role="Full-Stack Developer",
-        org="SMLE Question Bank - EdTech Platform (Personal)",
+        org="SQB - Exam Question Bank (Personal)",
         dates="Feb 2025 - Present", loc="Qassim, SA", live="smle-question-bank.com",
         items=[
-            "Built a platform for the Saudi Prometric (SCFHS) exam: a <b>13,000+ question</b> bank, adaptive "
-            "mock tests, and a weakness-analysis engine with real-time analytics.",
-            "Designed the PostgreSQL schema and REST API. Prerendered the public content for search engines: pages "
-            "indexed by Google rose from <b>5 to 468</b> (30 Aug to 16 Sep 2026), with <b>1,001 visitors</b> in "
-            "the last 30 days (Vercel Analytics).",
-            "Built a subscription/payments system on Moyasar (5-tier pricing, Apple Pay, webhook-driven "
-            "fulfillment, VAT-inclusive invoicing) with a group-purchase flow that mints single-use invite links.",
-            "Shipped a companion mobile app (Expo / React Native) sharing the same backend, alongside a "
-            "Telegram bot for notifications and admin broadcast.",
+            "Built and run a platform for five Saudi health licensing (SCFHS) exams: <b>18,600+ questions</b>, 364 "
+            "lessons, mock exams and a weakness-analysis engine. <b>560 accounts</b>, 14,000+ answers in 30 days.",
+            "Designed the PostgreSQL schema and a <b>165-endpoint</b> REST API with <b>698 automated tests</b>. "
+            "Prerendered the public content for search engines: indexed pages rose from <b>5 to 468</b> in 17 days, "
+            "with <b>2,300+ visitors</b> in the last 30 days (Vercel Analytics, Dec 2026).",
+            "Built subscriptions on Moyasar (five plans, Apple Pay, webhook-driven fulfillment, VAT invoices) with a "
+            "group purchase that creates single-use invite links.",
+            "Built the Android app (Expo / React Native, in closed testing) and a Telegram bot on the same backend.",
         ]),
     "law": dict(
         role="Web Developer (Freelance)",
@@ -305,7 +313,7 @@ JOBS = {
     "erth": dict(
         role="Web Developer (Freelance)",
         org="Erth Environmental Services",
-        dates="May 2025 - Jun 2025", loc="Qassim, SA", live="erthfc.com",
+        dates="May 2025 - Jun 2025; redesign Sep 2026", loc="Qassim, SA", live="erthfc.com",
         items=[
             "Built a bilingual (AR/EN) platform with automated consultation workflows and Google Maps "
             "integration.",
@@ -333,9 +341,12 @@ story.append(Paragraph("PROJECTS", section_style))
 story.append(rule())
 story.append(bullets([
     "<b>Mahfazati (Android, TypeScript, Expo / React Native):</b> monthly money report built from bank SMS parsed "
-    "entirely on the phone; 205 automated tests (Vitest); live on Google Play.",
-    "<b>Central email gateway (Next.js 14, TypeScript, PostgreSQL):</b> one email quota shared by three production "
-    "projects, with origin gating, suppression lists and idempotency; 35 automated tests.",
+    "entirely on the phone, from 20 banks and wallets; 695 automated tests; live on Google Play.",
+    "<b>Central email gateway (Next.js 14, TypeScript, PostgreSQL):</b> one email service for three projects: error "
+    "alerts, reports, campaigns and sign-in codes, with three sending lanes, suppression lists and idempotency; "
+    "44 automated tests.",
+    "<b>Photo booth payment app (Python, Moyasar; freelance, Sep 2026):</b> Windows app that keeps a client's booth "
+    "locked until the payment goes through; installed on the client's own machine.",
 ]))
 
 # EDUCATION
@@ -369,4 +380,9 @@ doc = SimpleDocTemplate(OUT, pagesize=A4,
                         title="Mahmoud Ahmed El-Sharaky - Resume",
                         author="Mahmoud Ahmed El-Sharaky")
 doc.build(story)
-print("wrote", OUT)
+if doc.page > 1:
+    if SCALE < 0.9:
+        sys.exit(f"{VARIANT}: too long for one page, shorten the text")
+    os.environ["CV_SCALE"] = str(round(SCALE - 0.01, 2))
+    sys.exit(subprocess.call([sys.executable, *sys.argv]))
+print("wrote", OUT, "at", SCALE)

@@ -26,6 +26,23 @@
 .ev .ev-sheet { inset: 8px 14px 14px; overflow: hidden; padding: 12px; background: #fff; color: #17101d; font-size: 0.75rem; line-height: 1.4; overflow-wrap: anywhere; }
 .ev-front { background: #a21caf; clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
 
+.lt-how, .lt-in { display: none; }
+
+@media (max-width: 899px) {
+  .lt-how { display: block; margin-block-start: -6px; color: #564a62; font-size: 1rem; line-height: 1.4; }
+  /* The road from the letter to the "This site" stop on the map under it */
+  .lt-in { position: relative; display: block; max-width: 480px; height: 92px; margin: 0 auto; }
+  .lt-in span { position: absolute; inset: 26px 40% auto 0; font-weight: 700; line-height: 1.25; text-align: end; }
+  .lt-in i { position: absolute; inset-block: 0 8px; left: 67.2%; width: 5px; margin-inline-start: -2.5px; background: repeating-linear-gradient(#a21caf 0 9px, transparent 9px 17px); background-size: 100% 17px; }
+  .lt-in i::before { content: ""; position: absolute; bottom: -8px; left: -8.5px; border: 11px solid transparent; border-block: 13px solid #a21caf; border-block-end: 0; }
+  .lt-in i::after { content: ""; position: absolute; top: 0; left: -10.5px; width: 26px; height: 19px; background: linear-gradient(33deg, transparent 47%, #a21caf 47% 56%, transparent 56%) left / 50% 100% no-repeat, linear-gradient(-33deg, transparent 47%, #a21caf 47% 56%, transparent 56%) right / 50% 100% no-repeat, #fff; outline: 2.5px solid #a21caf; }
+  html:not(.still) .lt-in i { animation: lt-road 0.7s linear infinite; }
+  html:not(.still) .lt-in i::after { animation: lt-drop 1.6s ease-in infinite; }
+  .lt-box .mt { margin-block-start: 0; }
+}
+@keyframes lt-road { to { background-position-y: 17px; } }
+@keyframes lt-drop { 15% { opacity: 1; } 85% { opacity: 1; } from { opacity: 0; } to { transform: translateY(58px); opacity: 0; } }
+
 @media (max-width: 860px) {
   .lt form .w-btn { width: 100%; }
 }

@@ -55,6 +55,8 @@ job-hunt/            private notes (git-ignored)
 - **Motion.** With the system's "reduce motion" on, every world shows its finished state (`html.still`). `?motion=1` turns motion on for one visit.
 - **Contact.** The form is the letter in the email gateway section (`contact/Letter.jsx`). Sending it folds it into an envelope that rides the map (`worlds/Email.jsx`: `ride`, `machine`) while the API really sends it. The envelope waits at "Sent" until the server answers, so the picture never says more than what happened. Visits are not counted in development.
 - **Speed.** Everything under the first screen is its own download (`pages/Rest.jsx`), sections off screen are paused (`data-away`), and hashed assets are cached for a year (`vercel.json`).
+- **Observers.** Read the last entry of an `IntersectionObserver` callback (`all.at(-1)`), never the first: on a busy phone "hidden" and "visible" arrive together, and the scene would never start.
+- **Phones** (`PHONE` in `utils/motion.js`): scenes, the receipt and the ride run faster than on a laptop.
 - **To add a project:** add it to `WORK` in `content.js`, make its world in `src/worlds/`, register it in `World.jsx`, and add `public/og/<slug>.jpg`.
 
 ## Routes
@@ -102,7 +104,7 @@ Regenerate the résumé variants (`ksa`, `ireland`, `remote`, `enterprise`, `age
 python resume-src/gen_resume.py frontend/public/resumes/Mahmoud_Alshraky_Resume_KSA.pdf ksa
 ```
 
-The default download (`frontend/public/Mahmoud_Ahmed El-Sharaky_Resume.pdf`) is a copy of the KSA variant.
+The default download (`frontend/public/Mahmoud_Ahmed El-Sharaky_Resume.pdf`) is a copy of the KSA variant. Every variant must fit one page: the script shrinks the type a little by itself, and stops with an error if the text is too long.
 
 ---
 

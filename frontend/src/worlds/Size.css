@@ -4,3 +4,9 @@
 .hr-size dt { font-size: clamp(2.2rem, 5vw, 4.2rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .hr-size dd { margin: 6px 0 0; color: var(--w-soft); font-size: 1.0625rem; }
 @media (min-width: 900px) { .hr-size { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .hr-size { gap: 14px 20px; margin-block-start: 26px; }
+  .hr-size > div { padding-block-start: 8px; border-block-start-width: 2px; }
+  .hr-size dt { font-size: 1.6rem; }
+  .hr-size dd { margin-block-start: 3px; font-size: 0.9375rem; line-height: 1.3; }
+}

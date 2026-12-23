@@ -64,7 +64,8 @@ export default function Edge({ from, to, hot = "#c147e9" }) {
     };
     const ro = new ResizeObserver(size);
     ro.observe(cv);
-    const io = new IntersectionObserver(([e]) => {
+    const io = new IntersectionObserver((all) => {
+      const e = all.at(-1); // the latest: several arrive together on a busy phone
       near = e.isIntersecting;
       go();
     });

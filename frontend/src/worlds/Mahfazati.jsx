@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isStill, useInView } from "../utils/motion";
+import { PHONE, isStill, useInView, useMedia } from "../utils/motion";
 import { Words, World, project } from "./World";
 import "./Mahfazati.css";
 
@@ -70,13 +70,14 @@ export function Receipt() {
   const [ref, seen] = useInView({ threshold: 0.3 });
   const [step, setStep] = useState(isStill() ? MESSAGES.length : 0);
   const [plane, setPlane] = useState(false);
+  const phone = useMedia(PHONE);
   const done = step >= MESSAGES.length;
 
   useEffect(() => {
     if (!seen || done) return undefined;
-    const t = setTimeout(() => setStep((s) => s + 1), step === 0 ? 700 : MESSAGES[step].skip ? 1250 : 850);
+    const t = setTimeout(() => setStep((s) => s + 1), (step === 0 ? 700 : MESSAGES[step].skip ? 1250 : 850) * (phone ? 0.5 : 1));
     return () => clearTimeout(t);
-  }, [seen, step, done]);
+  }, [seen, step, done, phone]);
 
   const now = MESSAGES[Math.min(step, MESSAGES.length - 1)];
   return (

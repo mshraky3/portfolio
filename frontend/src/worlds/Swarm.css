@@ -9,7 +9,15 @@
 .sw-say p { max-width: 52ch; margin-block-start: 8px; color: var(--w-soft); font-size: 1.125rem; line-height: 1.45; }
 @media (min-width: 900px) { .sw-low { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; } }
 @media (max-width: 760px) {
-  .sw canvas { height: 400px; }
+  .sw canvas { height: 320px; }
+  .sw-low { gap: 16px; margin-block-start: 8px; }
+  .sw-say { min-height: 7.4em; }
+  .sw-say p { font-size: 1rem; }
+  /* The open tab fills up as its time runs, so it is clear that the scenes change */
+  .sw-tabs button { position: relative; overflow: hidden; }
+  html:not(.still) .sw[data-auto] button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: #d77bf5; transform-origin: left; animation: sw-time 2.5s linear both; }
+  html:not(.still) .sw[data-auto] button:first-child[aria-pressed="true"]::after { animation-duration: 1.7s; }
   .sw-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sw-tabs button { padding: 0 6px; }
 }
+@keyframes sw-time { from { transform: scaleX(0); } }
