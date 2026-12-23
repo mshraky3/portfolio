@@ -1,0 +1,40 @@
+.jr { overflow-x: clip; background: var(--bg); border-block-start: 1px solid var(--line); }
+.jr-in { display: grid; gap: 56px; }
+.jr-side dl { display: grid; gap: 12px; margin: 32px 0; }
+.jr-side dl > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; }
+.jr-side dt { font-weight: 600; }
+.jr-side dd { margin: 0; color: var(--text-2); }
+
+.jr ol { min-width: 0; }
+.jr li:not(.jr-run) { position: relative; min-height: 92px; padding: 0 0 34px 112px; }
+.jr-rail { position: absolute; inset: 0 auto 0 0; height: 100%; overflow: visible; }
+@supports (animation-timeline: view()) {
+  html:not(.still) .jr-rail { animation: jr-draw linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+  html:not(.still) .jr li > div { animation: jr-in linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+  @keyframes jr-draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes jr-in { from { translate: 40px 0; opacity: 0.25; } }
+}
+.jr ol { position: relative; }
+.jr-run { position: absolute; inset: 0 auto 40px 0; width: 104px; overflow: hidden; pointer-events: none; }
+.jr-run::before { content: ""; position: absolute; inset: 0; left: 8px; width: 8px; background: linear-gradient(transparent, #c147e9 80%, #fff) 0 0 / 3px 70px no-repeat, linear-gradient(transparent, #c147e9 80%, #fff) 0 50% / 3px 70px no-repeat; background-position-x: 2.5px; translate: 0 -50%; }
+html:not(.still) .jr-run::before { animation: jr-run 7s linear infinite; }
+.still .jr-run { display: none; }
+@keyframes jr-run { to { translate: 0 50%; } }
+.jr time { color: #b0b0bd; font-size: 0.95rem; }
+.jr h3 { margin-block: 1px 4px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.jr li p { max-width: 46ch; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
+.jr li:last-child { padding-block-end: 0; }
+
+@media (max-width: 760px) {
+  .jr-in { gap: 40px; }
+  .jr-side dl { gap: 8px; margin: 22px 0; }
+  .jr-side dl > div { grid-template-columns: 5.6rem minmax(0, 1fr); font-size: 1rem; line-height: 1.45; }
+  .jr li:not(.jr-run) { min-height: 74px; padding: 0 0 20px 104px; }
+  .jr h3 { font-size: 1.125rem; }
+  .jr li p { font-size: 0.95rem; line-height: 1.4; }
+}
+
+@media (min-width: 960px) {
+  .jr-in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; }
+  .jr-side { position: sticky; top: 110px; align-self: start; }
+}

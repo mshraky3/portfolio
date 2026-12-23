@@ -1,0 +1,39 @@
+/* A pegboard with a rail */
+.bn { background: #efe9f3 radial-gradient(circle, #cfc3d8 0 2.4px, transparent 3px) 0 0 / 26px 26px; color: #17101d; overflow: clip; }
+.bn-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; padding-block-end: 0; }
+.bn-head h2 { max-width: 17ch; font-size: clamp(2.2rem, 5.4vw, 4.6rem); font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
+.bn-stop { min-height: 48px; padding: 0 20px; border: 1.5px solid #17101d; border-radius: 999px; background: #efe9f3; color: #17101d; font: inherit; font-weight: 600; cursor: pointer; }
+.bn-stop:hover { background: #17101d; color: #fff; }
+
+.bn-rail { position: relative; display: flex; gap: clamp(22px, 3vw, 44px); margin: 0; padding: 0 var(--gutter) clamp(56px, 7vw, 100px); overflow-x: auto; scrollbar-width: none; }
+/* the rail itself stays put; the cards run along it */
+.bn { position: relative; }
+.bn-track { position: relative; margin-block-start: clamp(36px, 5vw, 64px); }
+.bn-track::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 12px; background: #17101d; }
+.bn-rail::-webkit-scrollbar { display: none; }
+.bn-item { flex: none; width: min(74vw, 320px); padding-block-start: 0; }
+.bn-item > div { position: relative; margin-block-start: 58px; padding: 18px 18px 22px; background: #fff; box-shadow: 0 18px 30px -18px rgba(23, 16, 29, 0.5); transform-origin: 50% -58px; will-change: transform; }
+/* the hook */
+.bn-item > div::before { content: ""; position: absolute; left: calc(50% - 2px); top: -50px; width: 4px; height: 54px; background: #17101d; }
+.bn-item svg { display: block; width: 100%; height: auto; background: #f7f3fa; }
+.bn-item h3 { margin-block: 18px 6px; font-size: 1.55rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.025em; }
+.bn-item p { font-size: 1.0625rem; line-height: 1.45; }
+.bn-item small { display: block; margin-block-start: 12px; color: #5b4f66; font-size: 0.95rem; }
+
+html:not(.still) .bn-bar { transform-origin: 54px 0; animation: bn-bar 7s linear infinite; }
+html:not(.still) .bn-play { transform-origin: 130px 93px; animation: bn-beat 1.4s ease-in-out infinite; }
+.bn-file { offset-path: path("M78 96 C110 20 176 20 206 78"); offset-rotate: 0deg; offset-distance: calc(20% + var(--i) * 30%); }
+html:not(.still) .bn-file { animation: bn-file 3s linear calc(var(--i) * -1s) infinite; }
+html:not(.still) .bn-w { transform-box: fill-box; transform-origin: center; animation: bn-pop 5s var(--ease) calc(var(--i) * 0.35s) infinite both; }
+html:not(.still) .bn-pin { animation: bn-pin 5s var(--ease) calc(var(--i) * 0.3s) infinite both; }
+.bn-trip { stroke-dasharray: 260; }
+html:not(.still) .bn-trip { animation: bn-trip 5s linear infinite; }
+html:not(.still) .bn-dot { transform-box: fill-box; transform-origin: center; animation: bn-dot 6s ease-in-out var(--d) infinite; }
+.bn-item > div:not([data-run]) * { animation-play-state: paused !important; }
+@keyframes bn-bar { from { transform: scaleX(0); } }
+@keyframes bn-beat { 50% { transform: scale(1.18); } }
+@keyframes bn-file { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes bn-pop { 0% { transform: scale(0); } 12%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes bn-pin { 0% { transform: translateY(-60px); opacity: 0; } 10%, 92% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes bn-trip { 0%, 30% { stroke-dashoffset: 260; } 80%, 100% { stroke-dashoffset: 0; } }
+@keyframes bn-dot { 0%, 88%, 100% { transform: none; } 94% { transform: rotateY(180deg) scale(0.4); } }

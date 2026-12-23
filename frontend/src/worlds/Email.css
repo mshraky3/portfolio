@@ -1,0 +1,67 @@
+.lt-top { align-items: center; }
+.lt-box .mt { margin-block-start: clamp(28px, 4vw, 48px); }
+
+.mt-map { position: relative; width: min(100vw - 2 * var(--gutter), 1560px); margin-inline: calc(50% - min(50vw - var(--gutter), 780px)); }
+.mt-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mt-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.mt path { fill: none; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.mt text { fill: #3d3347; font-size: 18px; font-weight: 500; }
+.mt .mt-b { fill: #17101d; font-size: 18px; font-weight: 700; }
+.mt .mt-s { fill: #564a62; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mt .mt-num { fill: #17101d; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mt .mt-amber { fill: #854a00; font-weight: 600; }
+.mt .mt-red { fill: #b3191e; font-weight: 600; }
+
+.mt .mt-trunk { stroke-width: 10; }
+.mt .mt-design { stroke: #b896cd; stroke-width: 8; }
+.mt-zone { fill: #f7f2fb; }
+.mt .mt-z { fill: #564a62; font-size: 17px; font-weight: 600; }
+.mt .mt-lane { stroke: #cbb8dc; transition: stroke 0.4s; }
+.mt .mt-lane[data-on] { stroke: #7a16a0; }
+.mt .mt-lane[data-full] { stroke: #a78fbd; stroke-dasharray: 1 19; }
+.mt .mt-exit { stroke: #e58c90; stroke-width: 8; }
+.mt .mt-fan { stroke: #d5b3e4; stroke-width: 5; }
+.mt .mt-retry { stroke: #eaa53a; stroke-width: 8; stroke-dasharray: 16 12; animation: mt-run 1.4s steps(28) infinite; }
+.mt .mt-park { stroke: #eaa53a; stroke-width: 4; stroke-dasharray: 2 12; animation: mt-run 2.4s steps(48) infinite; }
+.mt .mt-back { stroke: #d5262b; stroke-width: 5; stroke-dasharray: 14 12; animation: mt-run 1.4s steps(28) infinite; }
+.mt .mt-log { stroke: #a99bb8; stroke-width: 3; stroke-dasharray: 1 8; animation: mt-run 2.4s steps(48) infinite; }
+@keyframes mt-run { to { stroke-dashoffset: -56; } }
+.still .mt path { animation: none; }
+
+.mt-stop { fill: #fff; stroke: #17101d; stroke-width: 5; }
+.mt-hub { fill: #fff; stroke: #17101d; stroke-width: 8; }
+.mt-end { fill: #fff; stroke: #d5262b; stroke-width: 5; }
+.mt-me { fill: none; stroke: #c147e9; stroke-width: 6; }
+.mt-in { fill: #fff; stroke: #c147e9; stroke-width: 5; }
+
+.mt-ctl { display: grid; gap: 22px; margin-block-start: 32px; }
+.mt-ctl h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.mt-ctl p { max-width: 56ch; min-height: 4.6em; margin-block-start: 6px; color: var(--w-soft); font-size: 1.0625rem; line-height: 1.5; }
+.mt-acts { margin-block-start: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+.mt-acts button { min-height: 48px; padding: 0 18px; border: 1.5px solid #17101d; border-radius: 999px; background: transparent; color: #17101d; font: inherit; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.mt-acts button:hover, .mt-acts button[aria-pressed="true"] { background: #17101d; color: #fff; }
+
+.mt-list ul { display: grid; align-content: start; height: 240px; margin-block-start: 10px; overflow: hidden; }
+.mt-list li { display: grid; grid-template-columns: 1fr 1.1fr 0.9fr; gap: 14px; align-items: center; height: 40px; border-block-start: 1px solid #c9bad6; font-size: 1rem; animation: mt-line 0.35s var(--ease); }
+.mt-list li > :last-child { color: #5d137d; font-weight: 600; text-align: end; }
+.mt-list li[data-bad] > :last-child { color: #b3191e; }
+@keyframes mt-line { from { translate: 0 -40px; background: #fff; } }
+.still .mt-list li { animation: none; }
+
+@media (min-width: 900px) { .mt-ctl { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; } }
+@media (max-width: 899px) {
+  .mt-map { max-width: 480px; margin-inline: auto; }
+  .mt text, .mt .mt-b, .mt .mt-amber, .mt .mt-red { font-size: 15px; }
+  .mt .mt-s { font-size: 14px; }
+  .mt path { stroke-width: 11; }
+  .mt .mt-trunk { stroke-width: 8; }
+  .mt-end { r: 20px; }
+  .mt-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mt-acts button { padding: 0 8px; font-size: 0.97rem; }
+  .mt-ctl p { min-height: 6.2em; }
+}
+.mt .mt-feed { stroke-width: 5; }
+.mt-job { fill: #fff; stroke-width: 4; }
+.mt .mt-j { fill: #17101d; font-size: 16px; font-weight: 600; }
+@media (max-width: 899px) { .mt-list ul { height: 160px; } }

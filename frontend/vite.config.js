@@ -6,95 +6,126 @@ const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 // Fills the <!--seo--> and <!--crawl--> markers in index.html from
-// src/data/content.js, the same file the page renders from. Crawlers and
-// visitors without JavaScript get the real content; React replaces it on mount.
-function siteHtml() {
-  return {
-    name: 'site-html',
-    async transformIndexHtml(html) {
-      const file = fileURLToPath(new URL('./src/data/content.js', import.meta.url))
-      const c = await import(`${file.startsWith('/') ? 'file://' : 'file:///'}${file.replace(/\\/g, '/')}?v=${Date.now()}`)
-      const { SITE, TITLE, DESCRIPTION, HERO, PROJECTS, EXPERIENCE, HEADLINE_METRICS, METRICS_AS_OF, ABOUT } = c
+// src/data/content.js, the same file the pages render from, and writes one HTML file
+// per project route. Crawlers, link previews and visitors without JavaScript get the
+// real content of each address; React replaces it on mount.
+async function content() {
+  const file = fileURLToPath(new URL('./src/data/content.js', import.meta.url))
+  return import(`${file.startsWith('/') ? 'file://' : 'file:///'}${file.replace(/\\/g, '/')}?v=${Date.now()}`)
+}
 
-      const image = `${SITE.url}/og.png`
-      const person = {
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: SITE.name,
-        url: `${SITE.url}/`,
-        image: `${SITE.url}/me.png`,
-        jobTitle: 'Software engineer',
-        description: DESCRIPTION,
-        email: SITE.email,
-        address: { '@type': 'PostalAddress', addressRegion: 'Al-Qassim', addressCountry: 'SA' },
-        alumniOf: { '@type': 'CollegeOrUniversity', name: 'Qassim University' },
-        knowsAbout: ['React', 'Node.js', 'PostgreSQL', 'TypeScript', 'Python', 'Three.js', 'Computer vision', 'Search engine optimisation'],
-        sameAs: [SITE.github, SITE.linkedin, SITE.instagram],
-      }
-      const website = {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: `${SITE.name} - Portfolio`,
-        url: `${SITE.url}/`,
-        inLanguage: 'en',
-      }
+function render(html, c, p) {
+  const { SITE, TITLE, DESCRIPTION, HEADLINE, WORK, METRICS_AS_OF, JOURNEY, SKILLS } = c
+  const title = p ? `${p.name} | ${SITE.name}` : TITLE
+  const description = p ? `${p.line} ${p.summary}` : DESCRIPTION
+  const url = p ? `${SITE.url}/work/${p.slug}` : `${SITE.url}/`
+  const image = `${SITE.url}/og/${p ? p.slug : 'home'}.jpg`
 
-      const seo = [
-        `<title>${esc(TITLE)}</title>`,
-        `<meta name="description" content="${esc(DESCRIPTION)}" />`,
-        `<meta name="author" content="${esc(SITE.name)}" />`,
-        `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
-        `<link rel="canonical" href="${SITE.url}/" />`,
-        `<meta property="og:type" content="website" />`,
-        `<meta property="og:site_name" content="${esc(SITE.name)}" />`,
-        `<meta property="og:locale" content="en_US" />`,
-        `<meta property="og:title" content="${esc(TITLE)}" />`,
-        `<meta property="og:description" content="${esc(DESCRIPTION)}" />`,
-        `<meta property="og:url" content="${SITE.url}/" />`,
-        `<meta property="og:image" content="${image}" />`,
-        `<meta property="og:image:width" content="1200" />`,
-        `<meta property="og:image:height" content="630" />`,
-        `<meta property="og:image:alt" content="${esc(SITE.name)}, software engineer" />`,
-        `<meta name="twitter:card" content="summary_large_image" />`,
-        `<meta name="twitter:title" content="${esc(TITLE)}" />`,
-        `<meta name="twitter:description" content="${esc(DESCRIPTION)}" />`,
-        `<meta name="twitter:image" content="${image}" />`,
-        `<script type="application/ld+json">${JSON.stringify(person)}</script>`,
-        `<script type="application/ld+json">${JSON.stringify(website)}</script>`,
-      ].join('\n    ')
+  const person = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    image: `${SITE.url}/me.jpg`,
+    jobTitle: 'Software engineer',
+    description: DESCRIPTION,
+    email: SITE.email,
+    address: { '@type': 'PostalAddress', addressRegion: 'Al-Qassim', addressCountry: 'SA' },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'Qassim University' },
+    knowsAbout: ['React', 'Node.js', 'PostgreSQL', 'TypeScript', 'React Native', 'Python', 'Computer vision', 'Search engine optimisation'],
+    sameAs: [SITE.github, SITE.linkedin, SITE.instagram],
+  }
+  const second = p
+    ? { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.summary, url, author: { '@type': 'Person', name: SITE.name, url: `${SITE.url}/` } }
+    : { '@context': 'https://schema.org', '@type': 'WebSite', name: `${SITE.name} - Portfolio`, url, inLanguage: 'en' }
 
-      const list = (items) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
-      const steps = (layers) => layers.map((l) => `<h4>${esc(l.step.title)}</h4><p>${esc(l.step.text)}</p>${list(l.step.facts)}`).join('')
-      const rows = (layers) =>
-        layers
-          .filter((l) => l.rows && l.rows.length)
-          .map((l) => `<li><strong>${esc(l.name)}</strong>: ${esc(l.rows.map((r) => r.join(' ')).join('; '))}</li>`)
-          .join('')
-      const link = (p) => (p.href ? `<p><a href="${esc(p.href)}">${esc(p.href)}</a></p>` : `<p>${esc(p.private || '')}</p>`)
-      const crawl = `<div class="crawl">
+  const seo = [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<meta name="author" content="${esc(SITE.name)}" />`,
+    `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
+    `<link rel="canonical" href="${url}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${esc(SITE.name)}" />`,
+    `<meta property="og:locale" content="en_US" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${image}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(p ? `${p.name}, by ${SITE.name}` : `${SITE.name}, software engineer`)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
+    `<meta name="twitter:image" content="${image}" />`,
+    `<script type="application/ld+json">${JSON.stringify(person)}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(second)}</script>`,
+  ].join('\n    ')
+
+  const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
+  const full = (w) => `<p>${esc(w.line)} ${esc(w.summary)}</p>
+<p>${esc(w.role)}. ${esc(w.period)}. ${esc(w.status)}.${w.privateNote ? ` ${esc(w.privateNote)}` : ''}</p>
+${list(w.stats.map((s) => esc(`${s.value} ${s.label} (${s.source})`)))}
+${w.decisions.map((d) => `<h3>${esc(d.title)}</h3><p>${esc(d.text)}</p>`).join('')}
+${w.broke ? `<h3>${esc(w.broke.title)}</h3><p>${esc(w.broke.text)} ${esc(w.broke.source)}</p>` : ''}
+${(w.sites || []).map((s) => `<h3><a href="${esc(s.href)}">${esc(s.name)}</a></h3><p>${esc(s.kind)}. ${esc(s.lines.join('. '))}.</p>`).join('')}
+<p>${esc(w.stack.join(', '))}</p>${w.href ? `<p><a href="${esc(w.href)}">${esc(w.hrefLabel)}</a></p>` : ''}`
+
+  const crawl = p
+    ? `<div class="crawl">
+<h1>${esc(p.name)}</h1>
+${full(p)}
+<p><a href="/">${esc(SITE.name)}, software engineer</a></p>
+</div>`
+    : `<div class="crawl">
 <h1>${esc(SITE.name)}</h1>
-<p>${esc(HERO.headline)} ${esc(DESCRIPTION)}</p>
-<h2>How I build a system</h2>
-${HERO.layers.map((l) => `<h3>${esc(l.step.title)}</h3><p>${esc(l.step.text)}</p>${list(l.step.facts)}`).join('\n')}
-<h2>Numbers (${esc(METRICS_AS_OF)})</h2>
-${list(HEADLINE_METRICS.map((m) => `${m.value} ${m.label}. ${m.detail} Source: ${m.source.by}, ${m.source.site}, ${m.source.when}`))}
-<h2>Systems in production</h2>
-${PROJECTS.filter((p) => p.group === 'prod').map(
-  (p) => `<article><h3>${esc(p.title)}: ${esc(p.subtitle)}</h3><p>${esc(p.summary)}</p>${p.note ? `<p>${esc(p.note)}</p>` : ''}${list(p.facts)}${steps(p.layers)}<ul>${rows([...(p.extraTech || []), ...p.layers])}</ul><p>${esc(p.stack.join(', '))}</p>${link(p)}</article>`,
-).join('\n')}
-<h2>Client sites</h2>
-${PROJECTS.filter((p) => p.group === 'sites').map(
-  (p) => `<article><h3>${esc(p.title)}: ${esc(p.subtitle)}</h3><p>${esc(p.summary)}</p>${list(p.facts)}<p>${esc(p.stack.join(', '))}</p>${link(p)}</article>`,
-).join('\n')}
-<h2>Experience</h2>
-${EXPERIENCE.map((j) => `<article><h3>${esc(j.role)}, ${esc(j.org)}</h3><p>${esc(j.dates)}</p>${list(j.items)}</article>`).join('\n')}
-<h2>About</h2>
-<p>${esc(ABOUT.lead)}</p>
+<p>${esc(HEADLINE)} ${esc(DESCRIPTION)}</p>
+<h2>Work (numbers as of ${esc(METRICS_AS_OF)})</h2>
+${WORK.map((w) => `<article><h3><a href="/work/${w.slug}">${esc(w.name)}</a></h3><p>${esc(w.line)} ${esc(w.summary)}</p>${list(w.stats.map((s) => esc(`${s.value} ${s.label}`)))}</article>`).join('\n')}
+<h2>Journey</h2>
+${list(JOURNEY.map((j) => `<strong>${esc(j.date)}: ${esc(j.title)}</strong>. ${esc(j.text)}`))}
+<h2>Skills</h2>
+${list(SKILLS.map(([k, v]) => `${esc(k)}: ${esc(v)}`))}
 <h2>Contact</h2>
 <p><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a>, <a href="${esc(SITE.github)}">GitHub</a>, <a href="${esc(SITE.linkedin)}">LinkedIn</a></p>
 </div>`
 
-      return html.replace('<!--seo-->', seo).replace('<!--crawl-->', crawl)
+  return html.replace('<!--seo-->', () => seo).replace('<!--crawl-->', () => crawl)
+}
+
+function siteHtml() {
+  let building = false
+  return {
+    name: 'site-html',
+    configResolved(config) {
+      building = config.command === 'build'
+    },
+    async transformIndexHtml(html, ctx) {
+      if (building) return html // filled in generateBundle, once per route
+      const c = await content()
+      const slug = /^\/work\/([\w-]+)/.exec(ctx.originalUrl || '')?.[1]
+      return render(html, c, c.WORK.find((p) => p.slug === slug))
+    },
+    generateBundle: {
+      order: 'post',
+      async handler(_, bundle) {
+        const c = await content()
+        const page = bundle['index.html']
+        const shell = String(page.source)
+        if (!shell.includes('<!--seo-->') || !shell.includes('<!--crawl-->')) this.error('index.html lost its seo or crawl marker')
+        // Only the home page shows the portrait, so only it preloads the portrait.
+        const bare = shell.replace(/\s*<!--home-->[\s\S]*?<!--\/home-->/, '')
+        for (const p of c.WORK) this.emitFile({ type: 'asset', fileName: `work/${p.slug}/index.html`, source: render(bare, c, p) })
+        const today = new Date().toISOString().slice(0, 10)
+        const urls = ['/', ...c.WORK.map((p) => `/work/${p.slug}`)]
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${c.SITE.url}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`,
+        })
+        page.source = render(shell, c)
+      },
     },
   }
 }
@@ -106,11 +137,9 @@ export default defineConfig({
     // Better chunk splitting for caching
     rollupOptions: {
       output: {
-        // Only React is split out by hand. three.js and its helpers are left to
-        // Rollup, so only the parts the 3D scenes import get bundled (naming
-        // @react-three/drei here used to pull the whole library in).
+        // React changes rarely, so it is cached apart from the site's own code.
         manualChunks: {
-          vendor: ['react', 'react-dom', 'react-dom/client'],
+          vendor: ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
         },
       },
     },

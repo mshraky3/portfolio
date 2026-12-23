@@ -1,0 +1,9 @@
+.nf { display: grid; align-items: center; min-height: 100svh; padding: 72px var(--gutter) 110px; overflow: clip; }
+.nf h1 { max-width: 10ch; font-size: clamp(2.8rem, 8vw, 7rem); font-weight: 800; line-height: 0.94; letter-spacing: -0.04em; }
+.nf p { max-width: 42ch; margin-block: 20px; color: var(--text-2); }
+.nf ul { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.nf li a { display: inline-block; padding-block: 10px; }
+.nf .nf-pt { height: min(80svh, 760px); margin-inline: auto; }
+.nf .nf-pt picture { display: none; }
+@media (min-width: 900px) { .nf { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 899px) { .nf .nf-pt { height: 46svh; } }

@@ -1,0 +1,153 @@
+.mz-native {
+  width: fit-content;
+  margin-block: 0 0.3em;
+  color: #e3a6f8;
+  font-family: "Mahfazati Word", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  font-size: clamp(3.4rem, 10vw, 8.5rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.rc {
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+
+.rc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 14px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.rc-plane {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rc-plane svg { width: 18px; }
+.rc-plane:hover { border-color: #fff; }
+.rc-plane[aria-pressed="true"] { background: #fff; color: #7a1aa5; }
+
+.rc-sms {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 98px;
+  padding: 14px 18px;
+  border-radius: 20px 20px 20px 5px;
+  background: #5f1184;
+  color: #fff;
+  line-height: 1.35;
+  animation: sms-in 0.3s var(--ease) both;
+}
+
+.rc-sms small { color: #e9c6f7; font-size: 0.9rem; }
+.rc-sms[data-skip] { background: #45095f; }
+.rc-sms[data-skip] p { text-decoration: line-through; opacity: 0.75; }
+.rc-sms[data-skip] small { color: #fff; font-weight: 600; }
+
+.rc-sms button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+@keyframes sms-in {
+  from { opacity: 0; transform: translateY(-14px); }
+}
+
+.rc-slot {
+  position: relative;
+  z-index: 1;
+  height: 16px;
+  margin-block-start: 22px;
+  border-radius: 8px;
+  background: #2b0440;
+  box-shadow: inset 0 3px 0 #17011f;
+}
+
+.rc-roll {
+  display: grid;
+  margin: -8px 18px 0;
+}
+
+.rc-roll > * { grid-area: 1 / 1; align-self: start; }
+.rc-size { visibility: hidden; }
+
+.rc-paper {
+  padding: 28px 22px 34px;
+  background: #fff;
+  color: #17101d;
+  --tooth: 9px;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat, conic-gradient(from 135deg at top, #000 90deg, transparent 0) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat, conic-gradient(from 135deg at top, #000 90deg, transparent 0) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+}
+
+.rc-head {
+  display: grid;
+  justify-items: center;
+  padding-block-end: 12px;
+  border-block-end: 2px dashed #17101d;
+  color: #5b4f66;
+}
+
+.rc-head span {
+  color: #17101d;
+  font-family: "Mahfazati Word", "IBM Plex Sans Arabic", Tahoma, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.rc-paper dl { margin: 0; padding-block-start: 10px; }
+
+.rc-paper dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 5px;
+  animation: line-in 0.25s steps(4) both;
+}
+
+@keyframes line-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+.rc-paper dt { color: #3d3348; }
+.rc-paper dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.rc-paper .rc-total { margin-block-start: 8px; padding-block-start: 12px; border-block-start: 2px dashed #17101d; }
+.rc-total dt { color: #17101d; font-weight: 600; }
+
+.rc-paper .rc-safe { align-items: end; padding-block: 10px; }
+.rc-safe dt { max-width: 9ch; color: #17101d; font-weight: 600; line-height: 1.2; }
+.rc-safe dd { font-size: 3.4rem; font-weight: 800; line-height: 0.9; letter-spacing: -0.04em; }
+.rc-safe small { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.rc-paper .rc-zero { padding: 8px 12px; background: #17101d; }
+.rc-zero dt, .rc-zero dd { color: #fff; }
+
+.rc-bars { display: flex; height: 44px; margin-block-start: 18px; }
+.rc-bars i { flex: 1; }
+.rc-bars [data-b="1"] { background: #17101d; }

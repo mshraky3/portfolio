@@ -1,0 +1,12 @@
+.w-cross-device .w-words { position: relative; z-index: 1; }
+.dv { margin-inline: calc(50% - 50vw); }
+.dv canvas { display: block; width: 100%; height: clamp(460px, 46vw, 700px); }
+.w-cross-device .w-words + .dv canvas { margin-block-start: clamp(-90px, -5vw, 0px); }
+.dv-ctl { display: grid; gap: 20px; width: min(100% - 2 * var(--gutter), 1240px); margin-inline: auto; }
+.dv-ctl p { max-width: 46ch; min-height: 3.9em; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); font-weight: 500; line-height: 1.3; }
+.dv-ctl > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.dv-ctl button { min-height: 48px; padding: 0 20px; border: 1.5px solid #8c84d6; border-radius: 999px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+.dv-ctl button:hover { border-color: #fff; }
+.dv-ctl button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #0d0b20; }
+@media (min-width: 900px) { .dv-ctl { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
+@media (max-width: 760px) { .dv-ctl > div { display: grid; } }

@@ -1,0 +1,11 @@
+.nl { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.nl-face { width: 100%; height: clamp(360px, 44vw, 620px); touch-action: pan-y; cursor: grab; }
+.nl-stage p { text-align: center; font-size: 1rem; }
+.nl .w-words { display: flex; flex-direction: column; }
+.nl .nl-note { order: 3; margin-block-start: 24px; }
+
+@media (max-width: 860px) {
+  .nl { grid-template-columns: minmax(0, 1fr); }
+  .nl .w-words { order: -1; }
+  .nl-face { height: 400px; }
+}

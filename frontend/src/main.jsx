@@ -1,9 +1,10 @@
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/react"
 import './index.css'
+import './utils/motion.js'
 import App from './App.jsx'
 
 // The private job-hunt area (/hq) is only built into the development version
@@ -31,18 +32,6 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Suspense fallback={null}>
         <Routes>
-          {/* Analytics run on the public portfolio only, not the private pages. */}
-          <Route
-            path="/"
-            element={
-              <>
-                <App />
-                <SpeedInsights />
-                <Analytics />
-              </>
-            }
-          />
-
           {/* Private job-hunt area. The tracker keeps its own passphrase gate and
               layout, so HqLayout is a pathless layout route wrapping only the
               research pages rather than a parent of /hq itself. */}
@@ -59,7 +48,17 @@ createRoot(document.getElementById('root')).render(
             </>
           ) : null}
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* The public site. Analytics run here only, not on the private pages. */}
+          <Route
+            path="*"
+            element={
+              <>
+                <App />
+                <SpeedInsights />
+                <Analytics />
+              </>
+            }
+          />
         </Routes>
       </Suspense>
     </BrowserRouter>
