@@ -1,0 +1,6 @@
+/* The size of a project, in four numbers (HR and SQB) */
+.hr-size { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; margin: clamp(32px, 5vw, 72px) 0 0; }
+.hr-size > div { padding-block-start: 12px; border-block-start: 3px solid currentColor; }
+.hr-size dt { font-size: clamp(2.2rem, 5vw, 4.2rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.hr-size dd { margin: 6px 0 0; color: var(--w-soft); font-size: 1.0625rem; }
+@media (min-width: 900px) { .hr-size { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -1,6 +1,10 @@
-/* Design tokens. The page is a drawing sheet: vellum paper, ink line work,
-   dark blueprint panels for the 3D scenes, and one warm callout colour that
-   only appears on those panels. Use these values; do not invent new ones. */
+/* Tokens shared by the public site and the private /hq pages.
+   The public site is near-black, white and one magenta. Each project world sets its
+   own --w-* colours on top (see worlds/worlds.css). */
+@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/plexmono.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Mahfazati Word"; src: url("/fonts/mahfazati-word.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF; }
+
 :root {
   color-scheme: dark;
   /* Surfaces: near-black, the same family as the original portfolio */
@@ -61,17 +65,14 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-block-start: 72px;
+  scroll-padding-block-start: 0;
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
 }
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at 1% 120%, rgba(193, 71, 233, 0.12), transparent 55%),
-    radial-gradient(circle at 85% 0%, rgba(193, 71, 233, 0.06), transparent 40%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--fs-2);
@@ -162,14 +163,6 @@ textarea {
   color: var(--muted);
 }
 
-.eyebrow {
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--fs-0);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .mono {
   font-family: var(--font-mono);
   font-weight: 500;
@@ -227,8 +220,7 @@ bdi,
   background: var(--accent-hi);
   border-color: var(--accent-hi);
   color: var(--bg);
-  box-shadow: 0 0 32px rgba(193, 71, 233, 0.5);
-}
+  }
 
 .skip-link {
   position: absolute;
@@ -267,25 +259,17 @@ bdi,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* Set by utils/motion.js when the system asks for less motion. */
+.still {
+  scroll-behavior: auto;
 }
 
-/* Sections far below the fold skip rendering work until they come near. */
-.experience,
-.about,
-.contact,
-.rx {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
+.still *,
+.still *::before,
+.still *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
 }

@@ -1,0 +1,10 @@
+.seam {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  visibility: hidden;
+  background-color: var(--bg);
+  border-inline: 2px solid var(--accent);
+  transform: translateX(-101%);
+  will-change: transform;
+}

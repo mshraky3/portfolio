@@ -1,64 +1,56 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { SITE } from "../../data/content";
+import { SeamLink } from "../Seam/Seam";
 import "./Nav.css";
 
 const LINKS = [
-  ["#work", "Systems"],
-  ["#experience", "Experience"],
-  ["#about", "About"],
-  ["#contact", "Contact"],
-  ["#react", "Your turn"],
+  ["work", "Work"],
+  ["github", "GitHub"],
+  ["journey", "Journey"],
+  ["contact", "Contact"],
 ];
 
+// One black pill: at the top on wide screens, under the thumb on phones.
 export default function Nav() {
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const home = useLocation().pathname === "/";
+  const [away, setAway] = useState(false);
+  const [now, setNow] = useState("");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+    const f = () => {
+      setAway(window.scrollY > window.innerHeight * 0.55);
+      if (!home) return undefined;
+      const mid = window.innerHeight * 0.45;
+      // The letter to me sits inside the work, so it only counts while it is on screen
+      const letter = document.getElementById("contact")?.getBoundingClientRect();
+      if (letter && letter.top < mid && letter.bottom > mid) return setNow("contact");
+      const hit = LINKS.map(([id]) => id).filter((id) => id !== "contact" && (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < mid);
+      return setNow(hit.at(-1) || "");
+    };
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, [home]);
 
   return (
-    <header className={`nav ${scrolled ? "nav-scrolled" : ""}`}>
-      <div className="wrap nav-row">
-        <a className="nav-brand" href="#top" aria-label={`${SITE.name}, back to top`}>
-          <img src="/logo-64.webp" alt="" width="32" height="32" />
-          <span>{SITE.name}</span>
-        </a>
-
-        <nav className="nav-links" aria-label="Sections" data-open={open}>
-          {LINKS.map(([href, label]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>
+    <header className="nav" data-home={home || undefined} data-away={away || !home || undefined}>
+      <SeamLink className="nav-me" to="/" onClick={(e) => home && (e.preventDefault(), window.scrollTo({ top: 0 }))}>
+        {SITE.name}
+      </SeamLink>
+      <nav aria-label="Main">
+        {LINKS.map(([id, label]) =>
+          home ? (
+            <a key={id} href={`#${id}`} aria-current={now === id || undefined}>
               {label}
             </a>
-          ))}
-        </nav>
-
-        <a className="btn btn-primary nav-cta" href={`mailto:${SITE.email}`}>
-          Email me
-        </a>
-
-        <button
-          type="button"
-          className="nav-menu"
-          aria-expanded={open}
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span />
-          <span />
-        </button>
-      </div>
+          ) : (
+            <SeamLink key={id} to={`/#${id}`}>
+              {label}
+            </SeamLink>
+          ),
+        )}
+      </nav>
     </header>
   );
 }

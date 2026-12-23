@@ -1,6 +1,6 @@
 # Portfolio — Mahmoud Alshraky
 
-English-only React portfolio. Scrolling builds a system: the hero shows how I build any system (plan, data, rules, access, interface, keeping it running), then each of four systems (SQB, the HR platform, NeuroLink, the email gateway) and the client sites gets its own shorter scroll chapter. Parts fly in and snap together (WebGL), and each plays a small visual story of what it does. Routes, tables and files are kept in a collapsed "Technical details" panel, never in the 3D scene. It also carries dated real traffic numbers and a case study of a browser face and hand tracking prototype. A small Express API behind it handles the contact form.
+English-only React portfolio. One idea runs through it: the seam, a line with digits on one side and the real thing on the other. The hero is a photo, 40% of it drawn in 0s and 1s. Each project then gets its own world instead of one shared template: an answer sheet (SQB), a receipt (Mahfazati), a departure board (HR), a metro map (email gateway), a face made of points (NeuroLink) and two magazine covers (client sites). Every project has its own page at `/work/<slug>`. A small Express API behind it handles the contact form.
 
 **Live:** [alshraky.xyz](https://alshraky.xyz)
 
@@ -12,7 +12,7 @@ English-only React portfolio. Scrolling builds a system: the hero shows how I bu
 
 | Layer | Tech |
 | --- | --- |
-| Frontend | React 19, Vite 6, React Router 7, plain CSS with design tokens, three.js through `@react-three/fiber` and `drei`; Bricolage Grotesque and IBM Plex Mono |
+| Frontend | React 19, Vite 6, React Router 7, plain CSS, Canvas 2D for the digits and points, no 3D library; self-hosted Bricolage Grotesque and IBM Plex Mono |
 | Backend | Node.js, Express 4, `pg` (visitor data), mail through the central email gateway, deployed as a Vercel serverless function |
 | Hosting | Vercel (frontend and API deployed separately) |
 | Tooling | ESLint 9 (flat config), Python + ReportLab for résumé generation |
@@ -23,41 +23,50 @@ English-only React portfolio. Scrolling builds a system: the hero shows how I bu
 
 ```
 frontend/
-  index.html         head markers <!--seo--> and <!--crawl--> filled at build time
-  vite.config.js     siteHtml() plugin: writes meta, JSON-LD and crawler HTML from content.js
+  index.html         template: fonts and the portrait are preloaded here
+  vite.config.js     siteHtml() plugin: writes one HTML file per page (title, meta, share image,
+                     JSON-LD, crawler text) and sitemap.xml from content.js
+  scripts/github.mjs refreshes src/data/github.json (npm run data:github)
   src/
-    data/content.js  every claim on the page, with its source and date
-    data/images.js   image keys used by content.js
-    components/      Nav, Hero, Proof, Systems, Sites, Experience, About, contact, Reactions,
-                     Assembly (the scroll-driven 3D engine), Tracker (private /hq, lazy-loaded)
-    utils/           capabilities.js: WebGL, low-power and reduced-motion checks
-  public/            résumé PDFs, og.png (1200x630), robots.txt, sitemap.xml
-backend/             Express API (contact email, résumé tracking, job aggregation)
-resume-src/          Python generators for the résumé variants
+    data/content.js  every claim on the site, with its source and date
+    data/face.json   478 face and 21 hand points MediaPipe found in the portrait
+    data/github.json one year of public GitHub contributions
+    components/      Portrait, Seam (page turn, scroll position), Hero, Nav, GitHubYear, Journey,
+                     contact (Letter: the form), HalfView (drag between code and screen), Footer, Tracker (private /hq)
+    worlds/          one file and one stylesheet per project; Swarm (SQB, one dot per question), City (HR),
+                     Email (gateway map and simulation), Booth, Devices, Bench (smaller builds)
+    pages/           Home, Project (with extras.jsx: what only one project page has), NotFound
+    utils/           motion.js, canvas.js (useScene: canvases run only on screen), digits.js, api.js
+  public/            resume PDFs, fonts, og/ (share images, 1200x630), robots.txt, video/ (a silent 20 s cut of a real SQB lesson)
+backend/             Express API (contact email, resume tracking, job aggregation)
+resume-src/          Python generators for the resume variants
 job-hunt/            private notes (git-ignored)
 ```
 
 ## Rules for changing the content
 
-- **No number without a source.** Add it to `src/data/content.js` with where it came from and the date. Traffic figures come from Google Search Console and Vercel Web Analytics; re-read them and update `METRICS_AS_OF` when you refresh them.
-- The résumé generator (`resume-src/gen_resume.py`) carries the same facts. Change both, then regenerate the PDFs (command below).
-- **English only.** No Arabic text, fonts or screenshots of Arabic interfaces on the public site. Screenshots come from the English mode of each product (`src/assets/shots`). The private `/hq` tool is lazy-loaded so its data never ships in the public bundle.
-- **How the 3D works.** One engine, `components/Assembly`, drives every scroll section; a **rig** (`rigs.js`) decides how that section moves: `stack` (hero: parts fly in and snap onto a tower), `path` (SQB: stations along a road, the camera follows a glowing student), `orbit` (HR: tools revolve round a globe of 25 branches), `tunnel` (NeuroLink: a flight through lens rings), `explode` (email: a closed machine folds open into an exploded view and shuts again). The two client sites are tiles in the same "Everything I've built" index as the systems (screenshot and link), not a section of their own. Scenery per rig is in `decor.jsx`; per-module scenes in `visuals/` (`general.jsx`, `sqb.jsx`, `hr.jsx`, `neurolink.jsx`, `email.jsx`, registered in `visuals/index.js`). `timeline.js` maps scroll to a build clock; `AssemblyStage` takes `size` (`full`, `chapter`, `compact`) and `rig`. The canvas only exists near the viewport (at most two WebGL contexts). Everything is a pure function of scroll, so it behaves the same under the OS reduced-motion setting; without WebGL each section falls back to plain captions.
-- **"Your turn" section and visitor data.** `components/Reactions` ends the page: "What brought you here?" (one tap, live split), "Tell me one thing" (a line emailed to me) and "Share your work with me" (a photo from the camera or an upload, and/or a link, emailed to me with the photo attached; photos are shrunk to 1280 px in the browser). `backend/visitors.js` stores anonymous visits, events, intents and a one-line record of notes and shares in the `portfolio` schema (`backend/schema.sql`) through `DATABASE_URL`; no names, emails or IPs, and shared photos are not stored by the portfolio. Instagram link: `/?from=ig#react`.
-- **Performance.** 3D canvases render on demand (only while scrolling or easing; a still page draws nothing), start at a pixel ratio of at most 1.5 on touch devices and 1.75 elsewhere, and step down by 0.25 while frames run under 40 fps. The About logo is an exploded view in plain CSS 3D (`public/about/logo-*.webp`, layers cut from `logo.png`).
-- **Screenshots** (`src/assets/shots`) are captured from the live sites at 2x in headless Chrome and saved as 2048 px WebP; Erth is its dark theme (Arabic only since its Sep 2026 redesign).
-- **Palette.** Near-black with magenta (`#0a0a0c`, `#c147e9`, deep purple `#6a1b9a`), the same as the original portfolio. Do not add a light theme or other accent colours.
-- To add a system, add it to `PROJECTS` in `content.js` with `group: "prod"` and `layers`: each layer has a `visual` key, a plain-language `step` and `rows` (`[tag, text]`, real routes, tables or features shown only under Technical details; `extraTech` holds rows without a scene). Shoghli was taken off the site on 2026-09-23; the email gateway serves three projects (SQB, HR, this portfolio).
+- **No number without a source.** Put it in `src/data/content.js` with its source and date, and update `METRICS_AS_OF` when you refresh the figures. The SQB question count is also read live from SQB's public stats.
+- The resume generator (`resume-src/gen_resume.py`) carries some of the same facts. Change both, then regenerate the PDFs (command below).
+- **The site is written in English.** Arabic appears only as a product shows it: the Mahfazati wordmark and real app screens.
+- **HR shows invented data only.** Never a real employee, branch or document.
+- **Colours.** The site itself is near-black and magenta. A project's world may use that project's own colours; the client covers use the clients'.
+- **SQB counts.** The dots, exams, lessons and accounts in `worlds/Swarm.jsx` are from the live database and repo on 23 Dec 2026. Refresh them together with `content.js`.
+- **Honesty.** The cross-device assistant is a finished design, not a product. SQB and HR still send their own mail while the gateway runs beside them. Say so until it changes.
+- **Motion.** With the system's "reduce motion" on, every world shows its finished state (`html.still`). `?motion=1` turns motion on for one visit.
+- **Contact.** The form is the letter in the email gateway section (`contact/Letter.jsx`). Sending it folds it into an envelope that rides the map (`worlds/Email.jsx`: `ride`, `machine`) while the API really sends it. The envelope waits at "Sent" until the server answers, so the picture never says more than what happened. Visits are not counted in development.
+- **Speed.** Everything under the first screen is its own download (`pages/Rest.jsx`), sections off screen are paused (`data-away`), and hashed assets are cached for a year (`vercel.json`).
+- **To add a project:** add it to `WORK` in `content.js`, make its world in `src/worlds/`, register it in `World.jsx`, and add `public/og/<slug>.jpg`.
 
 ## Routes
 
 | Route | What |
 | --- | --- |
 | `/` | Public portfolio |
+| `/work/<slug>` | One project: `sqb`, `mahfazati`, `hr`, `email-gateway`, `neurolink`, `client-sites` |
 | `/hq` | Job-Hunt HQ tracker — passphrase-gated, data stored per-browser |
 | `/hq/companies`, `/hq/targets`, `/hq/shortlist`, `/hq/it-jobs`, `/hq/route` | Private research pages |
 
-Everything under `/hq` is `noindex, nofollow` and keeps its state in `localStorage` only.
+The `/hq` pages exist only in `npm run dev`. Everything under `/hq` is `noindex, nofollow` and keeps its state in `localStorage` only.
 
 ---
 

@@ -1,0 +1,52 @@
+.gh { background: var(--bg); }
+.gh-title { max-width: 16ch; font-size: clamp(2.4rem, 6vw, 5rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.035em; }
+.gh-sub { max-width: 54ch; margin-block-start: 18px; color: var(--text-2); font-size: clamp(1.0625rem, 1.5vw, 1.25rem); }
+
+.gh-grid { margin-block-start: clamp(28px, 4vw, 52px); font-family: var(--font-mono); cursor: crosshair; position: relative; overflow: hidden; }
+
+/* A scan line keeps reading the year, and the digits it touches light up */
+.gh-grid::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 26%; background: linear-gradient(90deg, transparent, rgba(122, 47, 155, 0.55) 97%, #eeb0ff 97% 98%, transparent 98%); will-change: translate; pointer-events: none; translate: -110% 0; }
+html:not(.still) .gh-grid[data-run]::after { animation: gh-scan 5.5s linear infinite; }
+@keyframes gh-scan { to { translate: 480% 0; } }
+
+.gh-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: clamp(34px, 6vw, 76px) repeat(31, minmax(0, 1fr));
+  align-items: center;
+}
+
+.gh-row span { color: #a5a5b2; font-family: var(--font-body); font-size: clamp(0.8125rem, 1.2vw, 1rem); }
+
+.gh-row b {
+  display: grid;
+  place-items: center;
+  height: clamp(20px, 2.7vw, 34px);
+  font-size: clamp(0.875rem, 2.1vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.gh-row [data-v="0"] { color: #34343e; }
+.gh-row [data-v="1"] { color: #777785; }
+.gh-row [data-v="2"] { color: #b9b9c6; }
+.gh-row [data-v="3"] { color: #ffffff; }
+.gh-row [data-v="4"] { color: var(--accent); }
+.gh-row [data-sel] { background: #f2f2f5; color: #0a0a0c; }
+
+.gh-day { min-height: 1.6em; margin-block-start: 16px; font-weight: 500; }
+.gh-low { display: grid; gap: 28px; margin-block-start: clamp(32px, 5vw, 64px); }
+.gh-low .btn { justify-self: start; }
+.gh-low dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 24px; margin: 0; }
+.gh-low dl > div { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding-block: 6px 10px; }
+.gh-low dl > div::after { content: ""; position: absolute; inset: auto auto 0 0; width: calc(var(--n) * 100%); height: 3px; background: var(--accent); }
+.gh-low dt { font-weight: 600; }
+.gh-low dd { margin: 0; color: var(--text-2); }
+
+@media (max-width: 859px) { .gh-low dl > div { flex-direction: column; } }
+
+@media (min-width: 860px) {
+  .gh-low dl { grid-template-columns: 1fr; }
+  .gh-low { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 80px; }
+}
