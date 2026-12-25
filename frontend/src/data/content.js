@@ -9,7 +9,7 @@ export const SITE = {
   name: "Mahmoud Alshraky",
   email: "alshraky3@gmail.com",
   phone: "+966 58 261 9119",
-  whatsapp: "https://wa.link/5zcep6",
+  whatsapp: "https://wa.me/966582619119",
   github: "https://github.com/mshraky3",
   linkedin: "https://www.linkedin.com/in/mahmoud-alshraky",
   instagram: "https://www.instagram.com/m_alshraky/",
