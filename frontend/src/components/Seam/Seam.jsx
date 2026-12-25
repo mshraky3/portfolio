@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { digitTile } from "../../utils/digits";
 import { isStill } from "../../utils/motion";
@@ -85,6 +85,41 @@ export function ScrollKeeper() {
     };
     window.addEventListener("pagehide", save);
     return () => window.removeEventListener("pagehide", save);
+  }, []);
+
+  // A plain #link (the menu, "See the work") is scrolled here and never reaches the
+  // router: it would read the tap as Back and drag the page to where it just was.
+  useEffect(() => {
+    let raf = 0;
+    const jump = (e) => {
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const id = link.getAttribute("href").slice(1);
+      let tries = 0;
+      const go = () => {
+        const target = document.getElementById(id);
+        if (target) {
+          target.scrollIntoView({ behavior: "instant" });
+          // the skip link also has to move the keyboard there
+          if (link.classList.contains("skip-link")) {
+            target.tabIndex = -1;
+            target.focus({ preventScroll: true });
+          }
+        }
+        else if (id === "top") window.scrollTo({ top: 0, behavior: "instant" });
+        // tapped before the rest of the page arrived: wait for it
+        else if (tries++ < 600) raf = requestAnimationFrame(go);
+      };
+      cancelAnimationFrame(raf);
+      go();
+      window.history.replaceState(window.history.state, "", `#${id}`);
+    };
+    document.addEventListener("click", jump);
+    return () => {
+      document.removeEventListener("click", jump);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   useLayoutEffect(() => {
