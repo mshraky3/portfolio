@@ -19,7 +19,7 @@ export const INTENTS = ["hiring", "project", "looking", "friend"];
 const EVENTS = new Set(["section", "cv", "contact", "react", "share"]);
 
 let pool = null;
-function db() {
+export function db() {
   if (!process.env.DATABASE_URL) return null;
   if (!pool) {
     const caFile = path.join(HERE, "supabase-ca.crt");

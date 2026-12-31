@@ -3,7 +3,8 @@ import express from "express"
 import cors from "cors";
 import { getJobs, buildDigestHtml, buildCheckinHtml, esc } from "./jobs.js";
 import { createEmailClient } from "./email-client.js";
-import { profileOf, visitorsRouter } from "./visitors.js";
+import { db, profileOf, visitorsRouter } from "./visitors.js";
+import { createRun } from "./run.js";
 
 const app = express()
 
@@ -319,6 +320,19 @@ app.post("/email-jobs", rateLimit(5, 15 * 60 * 1000), async (req, res) => {
         res.status(500).json({ error: "Failed to email jobs" });
     }
 });
+
+// ---- private daily page and its two reminder e-mails (run.js) ----
+const run = createRun({
+    query: (sql, args) => {
+        const pool = db();
+        if (!pool) throw new Error("no DATABASE_URL");
+        return pool.query(sql, args);
+    },
+    sendMail,
+    ownerEmail: OWNER_EMAIL,
+    baseUrl: process.env.RUN_BASE_URL || "https://portfolio-api-rose.vercel.app",
+});
+app.use("/run", run.router);
 
 app.get("/api", (req, res) => {
     res.send("app is working")
