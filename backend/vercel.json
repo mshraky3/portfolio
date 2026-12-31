@@ -14,12 +14,12 @@
     ],
     "crons": [
         {
-            "path": "/job-digest",
-            "schedule": "0 5 * * *"
+            "path": "/run/cron/morning",
+            "schedule": "0 11 * * *"
         },
         {
-            "path": "/evening-checkin",
-            "schedule": "0 16 * * *"
+            "path": "/run/cron/evening",
+            "schedule": "0 17 * * *"
         }
     ]
 }

@@ -20,7 +20,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "resume.pdf"
 VARIANT = (sys.argv[2] if len(sys.argv) > 2 else "ksa").lower()
 
 TITLES = {
-    "ksa": "Software Engineer &nbsp;|&nbsp; Computer Science Student",
+    "ksa": "Software Engineer &nbsp;|&nbsp; Full-Stack (React, Node.js, PostgreSQL)",
+    "uae": "Software Engineer &nbsp;|&nbsp; Full-Stack (React, TypeScript, Node.js, PostgreSQL)",
     "ireland": "Software Engineer &nbsp;|&nbsp; Full-Stack (React, Node.js, PostgreSQL)",
     "remote": "Remote Full-Stack Software Engineer &nbsp;|&nbsp; React, Node.js, PostgreSQL",
     "enterprise": "Software Engineer &nbsp;|&nbsp; Enterprise Systems (ERP, HR, Reporting)",
@@ -33,6 +34,7 @@ TITLES = {
 
 SUMMARY_EXTRA = {
     "ksa": "",
+    "uae": " Seeking a software engineering role in the UAE; already living in the Gulf and ready to relocate.",
     "ireland": " Seeking a software engineering role in Ireland (software developer is on the Critical Skills "
                "Occupations List); open to employer-sponsored relocation or starting fully remote — based at "
                "UTC+3, only 2&ndash;3 hours ahead of Irish business hours.",
@@ -252,7 +254,8 @@ story.append(Spacer(1, 3))
 story.append(Paragraph("SUMMARY", section_style))
 story.append(rule())
 story.append(Paragraph(
-    "Computer Science student (B.Sc., expected 2027) and self-taught software engineer who independently "
+    "Software engineer with nearly two years of building and running production systems, including paid client "
+    "work, and finishing a B.Sc. in Computer Science in June 2027. Independently "
     "designs, builds, and deploys production systems used by real organizations. Full-stack across relational "
     "database design, REST API architecture, and React front-ends, grounded in data structures, algorithms, "
     "and software engineering. Shipped an enterprise HR platform serving <b>600+ employees across 25+ branches</b> "
@@ -277,7 +280,7 @@ JOBS = {
     "hr": dict(
         role="Full-Stack Software Engineer",
         org="Ultimate Care Rehabilitation Co. (Healthcare)",
-        dates="Oct 2025 - Present", loc="Qassim, SA",
+        dates="Oct 2025 - Present (contract; 8 weeks full-time training, Jun - Aug 2026)", loc="Qassim, SA",
         items=[
             "Architected and shipped a multi-branch HR platform (82,000+ lines, 265 API endpoints, 47 relational tables) covering "
             "employee lifecycle, payroll, attendance, documents, and transport for <b>600+ employees across "
