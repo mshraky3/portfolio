@@ -60,7 +60,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
-const shell = (nonce, title, body, script = "") => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#130f16"><link rel="manifest" href="/run/app.webmanifest"><link rel="icon" href="/run/icon-192.png"><link rel="apple-touch-icon" href="/run/icon-192.png"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#120d14"><title>${title}</title><link rel="icon" href="data:,">${FONTS}<style nonce="${nonce}">${CSS}</style></head><body>${body}${script ? `<script nonce="${nonce}">${script}</script>` : ""}</body></html>`;
+const shell = (nonce, title, body, script = "") => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#130f16"><link rel="manifest" href="/run/app.webmanifest"><link rel="icon" href="/run/icon-192.png"><link rel="apple-touch-icon" href="/run/icon-192.png"><meta name="robots" content="noindex,nofollow"><title>${title}</title>${FONTS}<style nonce="${nonce}">${CSS}</style></head><body>${body}${script ? `<script nonce="${nonce}">${script}</script>` : ""}</body></html>`;
 
 export const loginPage = (nonce, msg = "") =>
   shell(nonce, "Sign in", `<main class="gate"><h1>Private page</h1><p class="soft">The sign-in link goes to the owner's inbox. There is no password.</p><button class="main" id="b">Email me a sign-in link</button><p id="m" role="status" class="${msg ? "warn" : "soft"}">${msg}</p></main>`,

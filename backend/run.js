@@ -187,7 +187,8 @@ ${s.ready < 10 ? `<p style="font-size:14px"><b>Only ${s.ready} left in the queue
     res.set({
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex, nofollow",
-      "Referrer-Policy": "no-referrer",
+      // Not "no-referrer": that makes browsers send "Origin: null" on our own sign-in form.
+      "Referrer-Policy": "same-origin",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": `default-src 'none'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; img-src 'self' data:; manifest-src 'self'; font-src https://fonts.gstatic.com; style-src 'nonce-${nonce}' https://fonts.googleapis.com; script-src 'nonce-${nonce}'`,
     });
