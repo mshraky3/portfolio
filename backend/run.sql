@@ -55,3 +55,10 @@ begin
     grant usage, select on all sequences in schema portfolio to portfolio_app;
   end if;
 end $$;
+
+-- Steps with a date that are not a message to anyone (check a passport, review
+-- the numbers). They show up on their day and never make a day count.
+alter table portfolio.run_items add column if not exists counts boolean not null default true;
+alter table portfolio.run_log drop constraint if exists run_log_kind_check;
+alter table portfolio.run_log add constraint run_log_kind_check
+  check (kind in ('sent', 'reply', 'interview', 'offer', 'project', 'payment', 'contract', 'skip', 'idea', 'task'));

@@ -1,0 +1,19 @@
+# Second trigger for the reminder mails of the private page, in case the first
+# one (Vercel cron) does not fire. Each mail goes out once a day whoever calls,
+# so a double call sends nothing. A failure here makes GitHub e-mail the owner.
+name: Reminder backup
+on:
+  schedule:
+    - cron: "40 12 * * *" # 15:40 in Riyadh
+    - cron: "40 18 * * *" # 21:40 in Riyadh
+  workflow_dispatch:
+permissions: {}
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for path in find morning evening; do
+            echo "$path: $(curl -fsS --retry 3 --retry-delay 20 --retry-all-errors -m 60 "https://portfolio-api-rose.vercel.app/run/cron/$path")"
+          done
