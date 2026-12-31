@@ -22,7 +22,9 @@ const MAX_SKIPS = 3;
 const EASY_AFTER = 3;
 const LOW_QUEUE_DAYS = 7;
 const FIND_EVERY_HOURS = 3;
-const MAX_NEW_A_DAY = 6;
+// Found jobs fill gaps, they do not push out the chosen ones: few while the queue
+// is long, more when it runs low.
+const newPerDay = (queueDays) => (queueDays < LOW_QUEUE_DAYS ? 6 : queueDays < 14 ? 3 : 1);
 const LINK_HOURS = 72;
 const SESSION_DAYS = 200;
 const COOKIE = "run_s";
@@ -261,11 +263,16 @@ ${s.queueDays < LOW_QUEUE_DAYS ? `<p style="font-size:14px"><b>The queue holds $
     // A failing network must not empty the queue: more than half gone at once is not believed.
     let removed = 0;
     if (gone.length <= 5) for (const i of gone) removed += (await query("update portfolio.run_items set status = 'skipped', reason = $2, done_at = $3 where id = $1 and status = 'ready' returning id", [i.id, `The job page is gone (checked ${today}).`, now()])).rows.length;
+    const waiting = (await query("select slug, title from portfolio.run_items where status = 'ready' and counts")).rows;
+    const cap = newPerDay(Math.floor(waiting.length / Math.max(plan.target, 1)));
+    // One open job per company at a time.
+    const taken = new Set(waiting.map((i) => i.title.split(/[,:]/)[0].trim().toLowerCase()));
     let added = f.day === today ? f.added || 0 : 0, fresh = 0;
     // New jobs go right behind the next three, so they are not old when their turn comes.
     const spot = (await query("select sort from portfolio.run_items where status = 'ready' and counts and (not_before is null or not_before <= $1::date) order by sort, id offset 3 limit 1", [today])).rows[0]?.sort ?? 1000;
     for (const j of res.found) {
-      if (added >= MAX_NEW_A_DAY) break;
+      if (added >= cap) break;
+      if (taken.has(j.company.trim().toLowerCase())) continue;
       const t = plan.templates?.[j.country] || null;
       const place = { uae: "UAE", ie: "Ireland", ksa: "Saudi Arabia" }[j.country];
       if ((await query("select 1 from portfolio.run_items where url = $1 or url like $1 || '-%' limit 1", [j.url])).rows.length) continue;
@@ -275,7 +282,7 @@ ${s.queueDays < LOW_QUEUE_DAYS ? `<p style="font-size:14px"><b>The queue holds $
         why: `Found automatically on ${today}. ${j.years === null ? "The page names no years of experience." : `Asks for about ${j.years} years.`} Nobody has checked it yet: read the page for nationality, years and visa before you apply. Skip it if it does not fit.`,
         body: t && t.replaceAll("{role}", j.title).replaceAll("{company}", j.company),
       }));
-      if (ok.rows.length) { added++; fresh++; }
+      if (ok.rows.length) { added++; fresh++; taken.add(j.company.trim().toLowerCase()); }
     }
     await setKv("finder", { at: now().toISOString(), cursor: res.cursor, day: today, added });
     return { status: "ok", read: res.read, added: fresh, removed };
